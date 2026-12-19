@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAVE · Firmware for earlier boards</title>
+<link rel="stylesheet" href="./clave.css">
+<script type="module" src="./esp-web-tools/install-button.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+  <header class="site-header">
+    <a class="logo" href="./index.html"><img src="./assets/clave-logo.svg" alt="CLAVE"></a>
+    <div class="header-aside">
+      <p class="intro">Use the desktop version of Chrome, Edge or Brave. This page installs the
+      current CLAVE firmware on the earlier board revisions v3 and v2.1. For the final board (v4),
+      use the Firmware page on clave.oficinadesonido.org.</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Firmware for earlier boards</h1>
+
+    <aside class="panel" aria-labelledby="warn-title">
+      <h2 id="warn-title">Choose the revision of your board</h2>
+      <p>Each revision has its own firmware. Installing the firmware of another revision leaves the board
+      without startup and without USB; recovering it needs the BOOT button on the board, which is
+      inside the unit. If you are not sure which revision you have, ask Oficina de Sonido before installing.</p>
+    </aside>
+
+    <div class="steps">
+      <section class="step">
+        <h2 class="step-title"><span class="num">1</span>
+          <span class="txt">Choose your board.</span></h2>
+        <div class="actions" role="radiogroup" aria-label="Board revision">
+          <label><input type="radio" name="rev" value="v3"> CLAVE v3</label>
+          <label><input type="radio" name="rev" value="v21"> CLAVE v2.1</label>
+        </div>
+        <p class="note" id="revNote">Pick one to continue.</p>
+      </section>
+
+      <section class="step">
+        <h2 class="step-title"><span class="num">2</span>
+          <span class="txt">Connect the board to your computer through the USB-C <b>DATA</b> port.</span></h2>
+        <p>DATA is the port that talks to the computer; POWER powers the board. On the v2.1 the board
+        does not turn on from DATA alone: connect POWER as well. Close any other page or app that uses
+        the board's USB port.</p>
+      </section>
+
+      <section class="step">
+        <h2 class="step-title"><span class="num">3</span>
+          <span class="txt">If the board already has CLAVE firmware, press Connect CLAVE and choose it. It restarts in download mode.</span></h2>
+        <div class="actions">
+          <button class="btn sec" id="btnPrepare" type="button">Connect CLAVE</button>
+        </div>
+        <p class="status" id="prepareState" role="status" aria-live="polite"></p>
+        <p class="note">A board with no firmware skips this step. If CLAVE does not appear in the list or nothing happens:
+        <span class="gold">hold shift + play while you plug in the USB cable.</span> Release both buttons once it is connected.</p>
+      </section>
+
+      <section class="step">
+        <h2 class="step-title"><span class="num">4</span>
+          <span class="txt">Press Install firmware and choose the port named <span class="gold">“USB JTAG/serial debug unit”</span>.</span></h2>
+        <div class="actions" id="installV3" hidden>
+          <esp-web-install-button manifest="./manifest-v3.json">
+            <button class="btn" slot="activate">Install firmware for CLAVE v3</button>
+            <p slot="unsupported" class="status err">Your browser doesn't support Web Serial. Use the desktop version of Chrome, Edge or Brave.</p>
+            <p slot="not-allowed" class="status err">This page needs HTTPS (or localhost) to access the USB port.</p>
+          </esp-web-install-button>
+        </div>
+        <div class="actions" id="installV21" hidden>
+          <esp-web-install-button manifest="./manifest-v21.json">
+            <button class="btn" slot="activate">Install firmware for CLAVE v2.1</button>
+            <p slot="unsupported" class="status err">Your browser doesn't support Web Serial. Use the desktop version of Chrome, Edge or Brave.</p>
+            <p slot="not-allowed" class="status err">This page needs HTTPS (or localhost) to access the USB port.</p>
+          </esp-web-install-button>
+        </div>
+        <p class="note" id="noRev">Choose your board in step 1 to see the install button.</p>
+      </section>
+
+      <section class="step">
+        <h2 class="step-title"><span class="num">5</span>
+          <span class="txt">When it finishes, unplug the USB cable and plug it in again to restart the board.</span></h2>
+      </section>
+    </div>
+
+    <aside class="panel" aria-labelledby="help-title">
+      <h2 id="help-title">If something goes wrong</h2>
+      <p>The port doesn't show up, or you see “Failed to initialize”: unplug the USB cable, plug it in
+      again while holding <code>shift + play</code>, and press Install again.</p>
+      <p>Close any other tab that uses the USB port. A port can be open in one page at a time.</p>
+      <p>Leave <code>Erase device</code> unchecked and your presets and saved sound kits stay in place; ticking it wipes everything.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>Firmware compiled on 2026-12-19 from the CLAVE line of Daniel (branch revision-jko-diciembre).
+    The v3 build is tested on a v3 board. The v2.1 build is not yet tested on a v2.1 board.</p>
+    <p>4 parts: bootloader 0x0, partitions 0x8000, boot_app0 0xE000, app 0x10000.</p>
+  </footer>
+</div>
+<script>
+(function () {
+  const notes = {
+    v3:  "CLAVE v3. Firmware tested on a v3 board.",
+    v21: "CLAVE v2.1. This build is not yet tested on a v2.1 board. Power: POWER; data: DATA."
+  };
+  const radios = document.querySelectorAll('input[name="rev"]');
+  const show = (v) => {
+    document.getElementById("installV3").hidden  = v !== "v3";
+    document.getElementById("installV21").hidden = v !== "v21";
+    document.getElementById("noRev").hidden = !!v;
+    document.getElementById("revNote").textContent = v ? notes[v] : "Pick one to continue.";
+  };
+  radios.forEach(r => r.addEventListener("change", () => show(r.value)));
+  show(null);
+
+  // "Connect CLAVE": abre el puerto a 1200 baudios y lo cierra; el firmware lo toma como señal
+  // para reiniciarse en modo descarga (sin apretar botones).
+  const btn = document.getElementById("btnPrepare");
+  const st  = document.getElementById("prepareState");
+  const say = (t, cls) => { st.textContent = t; st.className = "status" + (cls ? " " + cls : ""); };
+  if (!("serial" in navigator)) {
+    btn.disabled = true;
+    say("Your browser doesn't support Web Serial. Use the desktop version of Chrome, Edge or Brave.", "err");
+    return;
+  }
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    say("Choose your board in the list…");
+    try {
+      const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+      await port.open({ baudRate: 1200 });
+      await port.close();
+      say("The board is restarting in download mode. Now press Install firmware (step 4).", "ok");
+    } catch (e) {
+      if (e && e.name === "NotFoundError") say("No port was chosen. Press Connect CLAVE and select your board.");
+      else say("Could not reach the board (" + (e && e.message ? e.message : e) + "). Close other pages or apps that use it, or hold shift + play while you plug in the USB cable.", "err");
+    }
+    btn.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>
